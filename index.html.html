@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الميزانية السنوية التفاعلية — 2027 (v8 — Google Sheets)</title>
+<style>
+  :root {
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --text: #1c2b26;
+    --muted: #52665f;
+    --border: #dce4e1;
+    --primary: #0f766e;
+    --teal: #0e7490;
+    --amber: #b45309;
+    --purple: #6d28d9;
+    --danger: #b91c1c;
+    --success: #047857;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 1220px; margin: 0 auto; }
+  .header {
+    background: linear-gradient(135deg, #132a24, #0f766e);
+    color: #fff;
+    padding: 22px 26px;
+    border-radius: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .header h1 { margin: 0; font-size: 22px; }
+  .header p { margin: 4px 0 0; color: #d1fae5; font-size: 13px; }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+    background: var(--card);
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: #e2e8f0; }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .tab-btn.annual-btn {
+    background: #132a24;
+    color: #fff;
+    margin-right: auto;
+  }
+  .tab-btn.annual-btn.active {
+    background: var(--teal);
+  }
+  .income-group { display: flex; flex-wrap: wrap; gap: 10px; }
+  .income-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    padding: 7px 12px;
+    border-radius: 12px;
+  }
+  .income-box label { font-size: 12px; color: #ecfdf5; }
+  .income-box input {
+    width: 112px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1c2b26;
+    text-align: center;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .kpi .label { font-size: 13px; color: var(--muted); }
+  .kpi .value { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.48fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .cat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .cat-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .field-row {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+  }
+  .field-row.paid { background: #ecfdf5; border-color: #a7f3d0; }
+  .field-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 4px;
+    gap: 8px;
+  }
+  .tick-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tick-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--success);
+    cursor: pointer;
+  }
+  .field-controls { display: flex; align-items: center; gap: 6px; }
+  .field-controls input[type="number"] {
+    width: 96px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-weight: 600;
+    text-align: center;
+    background: #fff;
+  }
+  .field-controls button {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 7px;
+    font-size: 12px;
+  }
+  .field-controls button:hover { color: var(--danger); border-color: var(--danger); }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  .add-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .add-form input, .add-form select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .add-form button {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .bar-wrap { margin-bottom: 12px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+  .alloc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+  .alloc-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .alloc-tag.protected { background: #fef3c7; color: #92400e; }
+  .alloc-inputs { display: flex; align-items: center; gap: 6px; }
+  .alloc-inputs input {
+    width: 96px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .alloc-inputs button {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 7px;
+    font-size: 12px;
+  }
+  .alloc-inputs button:hover { color: var(--danger); border-color: var(--danger); }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+  }
+  .summary-row.total { font-weight: 800; border-bottom: none; padding-top: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-cover {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .footer-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-warn { background: #fee2e2; color: #991b1b; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: center; }
+  th { background: #eef4f2; font-weight: 700; color: #1c2b26; }
+  td:first-child, th:first-child { text-align: right; font-weight: 600; }
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 8px;
+    align-items: end;
+    height: 220px;
+    padding: 16px 8px 0;
+    border-bottom: 2px solid var(--border);
+  }
+  .chart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .bar-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 175px;
+    width: 100%;
+    justify-content: center;
+  }
+  .vbar {
+    width: 34%;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.25s ease;
+    min-height: 2px;
+  }
+  .vbar-plan { background: #93c5fd; }
+  .vbar-paid { background: #059669; }
+  .chart-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .legend { display: flex; gap: 16px; font-size: 12px; margin-bottom: 8px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .header { padding: 16px; }
+    .header h1 { font-size: 18px; }
+    .income-box input { width: 92px; }
+    .chart-grid { overflow-x: auto; min-width: 560px; }
+    .card { padding: 14px; }
+    th, td { padding: 8px 6px; font-size: 12px; }
+  }
+
+  body[data-theme="warm"] {
+    --bg: #f6f3ee;
+    --card: #fffdf9;
+    --text: #3b2f2f;
+    --muted: #786961;
+    --border: #e5dcd3;
+    --primary: #881337;
+    --teal: #9a3412;
+    --amber: #b45309;
+    --purple: #6b21a8;
+    --danger: #b91c1c;
+    --success: #15803d;
+  }
+  body[data-theme="warm"] .header {
+    background: linear-gradient(135deg, #4c1d24, #881337);
+  }
+  body[data-theme="warm"] .header p { color: #ffe4e6; }
+  body[data-theme="warm"] .income-box label { color: #fff1f2; }
+  body[data-theme="warm"] th { background: #f2ece4; color: #3b2f2f; }
+  body[data-theme="warm"] .tab-btn.annual-btn { background: #4c1d24; }
+
+  body[data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #10b981;
+    --teal: #06b6d4;
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+    --danger: #f87171;
+    --success: #34d399;
+  }
+  body[data-theme="dark"] .header {
+    background: linear-gradient(135deg, #020617, #1e293b);
+    border: 1px solid #334155;
+  }
+  body[data-theme="dark"] .header p { color: #a7f3d0; }
+  body[data-theme="dark"] .income-box input { background: #0f172a; color: #f8fafc; border: 1px solid #475569; }
+  body[data-theme="dark"] .tab-btn { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+  body[data-theme="dark"] .tab-btn:hover { background: #334155; }
+  body[data-theme="dark"] .tab-btn.annual-btn { background: #0f766e; color: #fff; }
+  body[data-theme="dark"] .field-row { background: #0f172a; border-color: #334155; }
+  body[data-theme="dark"] .field-row.paid { background: #064e3b; border-color: #059669; }
+  body[data-theme="dark"] .field-controls input[type="number"],
+  body[data-theme="dark"] .alloc-inputs input,
+  body[data-theme="dark"] .add-form input,
+  body[data-theme="dark"] .add-form select { background: #0f172a; color: #f8fafc; border-color: #475569; }
+  body[data-theme="dark"] .field-controls button,
+  body[data-theme="dark"] .alloc-inputs button,
+  body[data-theme="dark"] .btn-secondary { background: #334155; color: #f1f5f9; border-color: #475569; }
+  body[data-theme="dark"] .btn-cover { background: #064e3b; color: #a7f3d0; border-color: #059669; }
+  body[data-theme="dark"] th { background: #0f172a; color: #f8fafc; }
+  body[data-theme="dark"] .bar-track { background: #334155; }
+  body[data-theme="dark"] .alloc-row, body[data-theme="dark"] .summary-row { border-bottom-color: #334155; }
+
+  body[data-theme="indigo"] {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #3730a3;
+    --teal: #0284c7;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --danger: #dc2626;
+    --success: #059669;
+  }
+  body[data-theme="indigo"] .header {
+    background: linear-gradient(135deg, #1e1b4b, #3730a3);
+  }
+  body[data-theme="indigo"] .header p { color: #e0e7ff; }
+  body[data-theme="indigo"] .income-box label { color: #eef2ff; }
+  body[data-theme="indigo"] th { background: #eef2ff; color: #1e1b4b; }
+  body[data-theme="indigo"] .tab-btn.annual-btn { background: #1e1b4b; }
+
+  .theme-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+  }
+  .theme-btn {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .theme-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>الميزانية السنوية التفاعلية — 2027</h1>
+      <p id="headerSubtitle">حفظ تلقائي محلي + مزامنة مباشرة مع Google Sheets (Apps Script) بين الكمبيوتر واللابتوب + JSON</p>
+    </div>
+    <div class="income-group" id="monthInputsHeader">
+      <div class="income-box">
+        <label for="incomeInput">صافي الراتب</label>
+        <input type="number" id="incomeInput" step="0.25" value="20606.75" />
+      </div>
+      <div class="income-box">
+        <label for="basicInput">الراتب الأساسي</label>
+        <input type="number" id="basicInput" step="10" value="19470" />
+      </div>
+      <div class="income-box">
+        <label for="savRateInput">نسبة الادخار %</label>
+        <input type="number" id="savRateInput" step="0.5" min="0" max="100" value="15" style="width:74px;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="theme-bar">
+    <strong>🎨 اختر طابع الألوان:</strong>
+    <button type="button" class="theme-btn active" data-t="emerald" onclick="setTheme('emerald')">الأخضر الغابي (الافتراضي)</button>
+    <button type="button" class="theme-btn" data-t="warm" onclick="setTheme('warm')">الكلاسيكي الدافئ</button>
+    <button type="button" class="theme-btn" data-t="dark" onclick="setTheme('dark')">الوضع الليلي</button>
+    <button type="button" class="theme-btn" data-t="indigo" onclick="setTheme('indigo')">الأزرق النيلي</button>
+  </div>
+
+  <div class="tabs" id="monthTabs"></div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button type="button" class="btn-secondary" onclick="jumpToSheetsCard()">📊 الانتقال إلى بطاقة مزامنة Google Sheets</button></div>
+
+  <!-- عرض الشهر -->
+  <div id="monthView">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">المدفوعات التي تمت (Ticks)</div>
+        <div class="value" id="kpiPaid" style="color:var(--success)">0.00 ر.س</div>
+        <div class="sub" id="kpiPlanned">المخطط في الخطة: 0.00 ر.س</div>
+      </div>
+      <div class="kpi">
+        <div class="label">المتبقي في الخطة (لم يتم بعد)</div>
+        <div class="value" id="kpiPending">0.00 ر.س</div>
+        <div class="sub" id="kpiPendingCount">0 بند متبقي</div>
+      </div>
+      <div class="kpi">
+        <div class="label">الرصيد المتبقي الفعلي (بعد المدفوعات)</div>
+        <div class="value" id="kpiActualRemaining">0.00 ر.س</div>
+        <div class="sub" id="kpiRatio">نسبة المنفّذ: 0%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">الفرق بعد الاستقطاعات والادخار</div>
+        <div class="value" id="kpiDiff">0.00 ر.س</div>
+        <div class="sub"><span id="kpiBadge" class="badge badge-ok">متوازن</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div id="categoriesContainer"></div>
+        <div class="card">
+          <div class="cat-title" style="margin-bottom:8px;">إضافة بند مصروف / التزام جديد لهذا الشهر</div>
+          <div class="add-form">
+            <select id="newCatKey">
+              <option value="bills_fixed">الفواتير والسيارة</option>
+              <option value="people_obligations">الالتزامات الشخصية والأفراد</option>
+              <option value="education_kids">المدارس والدروس (School & Preply)</option>
+              <option value="living_accounts">الحسابات اليومية والشخصية</option>
+            </select>
+            <input type="text" id="newLabel" placeholder="اسم الالتزام" />
+            <input type="number" id="newValue" placeholder="المبلغ" min="0" step="10" style="width:110px;" />
+            <button type="button" onclick="addExpenseItem()">إضافة</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="cat-header">
+            <div class="cat-title">الاستقطاعات والادخار</div>
+            <strong id="allocTotalHeader">0.00 ر.س</strong>
+          </div>
+          <div id="allocationsContainer"></div>
+          <div class="add-form">
+            <input type="text" id="newAllocLabel" placeholder="اسم استقطاع جديد" />
+            <input type="number" id="newAllocValue" placeholder="المبلغ" min="0" step="50" style="width:105px;" />
+            <button type="button" onclick="addAllocation()">إضافة خانة</button>
+          </div>
+          <div class="actions">
+            <button class="btn-cover" type="button" onclick="coverDeficitFromSavings()">تعويض العجز تلقائياً (الاستقطاعي ← الإضافي ← بدل السكن)</button>
+          </div>
+          <div class="footer-note" id="coverStatus"></div>
+        </div>
+
+        <div class="card">
+          <div class="cat-title" style="margin-bottom:12px;">توزيع الفئات (المخطط مقابل المنفّذ)</div>
+          <div id="barsContainer"></div>
+        </div>
+
+        <div class="card" id="sheetsSyncCard">
+          <div class="cat-header">
+            <div class="cat-title">📊 مزامنة Google Sheets (الكمبيوتر واللابتوب)</div>
+            <span class="badge badge-warn" id="sheetsStatusBadge">غير مربوط</span>
+          </div>
+          <div class="footer-note" style="margin-top:0;margin-bottom:10px;">
+            اربط الصفحة برابط <strong>Web App</strong> الخاص بـ Apps Script مرة واحدة على الكمبيوتر واللابتوب.
+          </div>
+          <div class="add-form" style="border-top:none;padding-top:0;margin-top:0;">
+            <input type="url" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="flex:2;min-width:220px;" />
+            <input type="password" id="sheetsSecretInput" placeholder="مفتاح سري (اختياري)" style="flex:1;min-width:140px;" />
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" type="button" onclick="saveSheetsConfig()">حفظ الرابط</button>
+            <button class="btn-cover" type="button" onclick="pushSheetsSync(true)">⬆️ حفظ في Sheet الآن</button>
+            <button class="btn-secondary" type="button" onclick="pullSheetsSync(true)">⬇️ سحب من Sheet</button>
+            <label class="tick-label" style="font-size:12px;margin-right:auto;">
+              <input type="checkbox" id="sheetsAutoToggle" onchange="toggleSheetsAutoSync(this.checked)" />
+              <span>مزامنة تلقائية</span>
+            </label>
+          </div>
+          <div class="footer-note" id="sheetsSyncStatus"></div>
+        </div>
+
+        <div class="card">
+          <div class="summary-row"><span>إجمالي الخطة (مخطط)</span><strong id="sumPlanned">0.00 ر.س</strong></div>
+          <div class="summary-row"><span>المدفوعات التي تمت (Ticks)</span><strong id="sumPaid" style="color:var(--success)">0.00 ر.س</strong></div>
+          <div class="summary-row"><span>المتبقي في الخطة (لم يُخصم)</span><strong id="sumPending">0.00 ر.س</strong></div>
+          <div class="summary-row"><span>إجمالي الاستقطاعات والادخار</span><strong id="sumAlloc">0.00 ر.س</strong></div>
+          <div class="summary-row total"><span>الصافي المتبقي بعد كل شيء</span><span id="sumFinal">0.00 ر.س</span></div>
+          <div class="actions">
+            <button class="btn-secondary" type="button" onclick="syncSavingsRate()">تطبيق نسبة الادخار</button>
+            <button class="btn-secondary" type="button" onclick="copyToNextMonth()">نسخ الخطة للشهر التالي</button>
+            <button class="btn-secondary" type="button" onclick="resetCurrentMonth()">استعادة الافتراضي للشهر</button>
+          </div>
+          <div class="actions" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+            <button class="btn-cover" type="button" onclick="exportBackupJSON()">⬇️ تصدير نسخة احتياطية (JSON)</button>
+            <button class="btn-secondary" type="button" onclick="triggerImportJSON()">⬆️ استيراد نسخة احتياطية</button>
+            <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" onchange="importBackupJSON(event)" />
+          </div>
+          <div class="footer-note" id="backupStatus"></div>
+          <div class="footer-note">يتم حفظ جميع الشهور وحالة الـ Ticks تلقائياً في متصفحك (LocalStorage).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- عرض إحصائيات السنة الكاملة -->
+  <div id="annualView" class="hidden">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">إجمالي الدخل السنوي</div>
+        <div class="value" id="annIncome">0.00 ر.س</div>
+        <div class="sub">مجموع 12 شهراً</div>
+      </div>
+      <div class="kpi">
+        <div class="label">إجمالي المصاريف السنوية (المخطط)</div>
+        <div class="value" id="annPlanned">0.00 ر.س</div>
+        <div class="sub" id="annPaidSub">المدفوع فعلياً: 0.00 ر.س</div>
+      </div>
+      <div class="kpi">
+        <div class="label">إجمالي الاستقطاعات والادخار السنوي</div>
+        <div class="value" id="annAlloc" style="color:var(--primary)">0.00 ر.س</div>
+        <div class="sub" id="annHousingSub">بدل السكن المحمي: 0.00 ر.س</div>
+      </div>
+      <div class="kpi">
+        <div class="label">الصافي السنوي المتبقي</div>
+        <div class="value" id="annNet">0.00 ر.س</div>
+        <div class="sub" id="annRatio">نسبة الادخار/الفائض: 0%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cat-header">
+        <div class="cat-title">مقارنة المصاريف المخططة مقابل المدفوعة خلال 2027</div>
+        <div class="legend">
+          <span><i class="dot" style="background:#93c5fd"></i> المخطط</span>
+          <span><i class="dot" style="background:#059669"></i> المدفوع (Ticks)</span>
+        </div>
+      </div>
+      <div class="chart-grid" id="annualBarChart"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="cat-title" style="margin-bottom:12px;">إجمالي المصاريف السنوية حسب الفئة</div>
+        <div id="annualCatBars"></div>
+      </div>
+      <div class="card">
+        <div class="cat-title" style="margin-bottom:12px;">أبرز المؤشرات السنوية</div>
+        <div class="summary-row"><span>أعلى شهر مصاريف مخططة</span><strong id="statMaxMonth">—</strong></div>
+        <div class="summary-row"><span>متوسط المصاريف الشهرية المخططة</span><strong id="statAvgExp">0.00 ر.س</strong></div>
+        <div class="summary-row"><span>إجمالي ما تبقى في الخطط (غير مدفوع)</span><strong id="statPendingTotal">0.00 ر.س</strong></div>
+        <div class="summary-row"><span>إجمالي الإضافي (OT) والاستقطاعي</span><strong id="statSavTotal">0.00 ر.س</strong></div>
+      </div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <div class="cat-title" style="margin-bottom:12px;">جدول ملخص السنة الكاملة (12 شهراً)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>الشهر</th>
+            <th>صافي الراتب</th>
+            <th>المخطط</th>
+            <th>المدفوع (Ticks)</th>
+            <th>المتبقي بالخطة</th>
+            <th>الاستقطاعات</th>
+            <th>الصافي النهائي</th>
+            <th>نسبة الإنجاز</th>
+          </tr>
+        </thead>
+        <tbody id="annualTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "rayan_budget_2027_full_year_v3";
+const MONTHS = [
+  { key: "2027-01", name: "يناير" },
+  { key: "2027-02", name: "فبراير" },
+  { key: "2027-03", name: "مارس" },
+  { key: "2027-04", name: "أبريل" },
+  { key: "2027-05", name: "مايو" },
+  { key: "2027-06", name: "يونيو" },
+  { key: "2027-07", name: "يوليو" },
+  { key: "2027-08", name: "أغسطس" },
+  { key: "2027-09", name: "سبتمبر" },
+  { key: "2027-10", name: "أكتوبر" },
+  { key: "2027-11", name: "نوفمبر" },
+  { key: "2027-12", name: "ديسمبر" }
+];
+
+function createDefaultMonth() {
+  return {
+    income: 20606.75,
+    basicSalary: 19470,
+    savingsRate: 15,
+    allocations: [
+      { id: "housing", label: "بدل السكن (Housing)", value: 4867, lockedToRate: false, protectedHousing: true, paid: false },
+      { id: "ot", label: "الإضافي (OT)", value: 1920, lockedToRate: false, protectedHousing: false, paid: false },
+      { id: "savings_rate", label: "الاستقطاعي (ادخار نسبة من الأساسي)", value: 2920.50, lockedToRate: true, protectedHousing: false, paid: false }
+    ],
+    categories: [
+      {
+        key: "bills_fixed",
+        label: "الفواتير والسيارة",
+        color: "#1a73e8",
+        items: [
+          { id: "electric", label: "Electric Bill", value: 884, max: 2500, step: 10, paid: false },
+          { id: "mobile", label: "Mobile bill", value: 90, max: 500, step: 10, paid: false },
+          { id: "car", label: "Car", value: 500, max: 2000, step: 50, paid: false }
+        ]
+      },
+      {
+        key: "people_obligations",
+        label: "الالتزامات الشخصية والأفراد",
+        color: "#f59e0b",
+        items: [
+          { id: "remy", label: "Remy", value: 1600, max: 3000, step: 50, paid: false },
+          { id: "remy_loan", label: "سلفة Remy للشهر الماضي", value: 200, max: 1000, step: 50, paid: false },
+          { id: "ahmed", label: "Ahmed", value: 200, max: 1000, step: 50, paid: false },
+          { id: "abdulrahim", label: "Abdulrahim", value: 250, max: 1000, step: 50, paid: false }
+        ]
+      },
+      {
+        key: "education_kids",
+        label: "المدارس والدروس (School & Preply)",
+        color: "#8b5cf6",
+        items: [
+          { id: "school", label: "School expenses (Moath + Transport)", value: 1400, max: 3000, step: 50, paid: false },
+          { id: "preply", label: "Preply المخطط (Math, Science, Eng, Arabic)", value: 1291, max: 3000, step: 10, paid: false }
+        ]
+      },
+      {
+        key: "living_accounts",
+        label: "الحسابات اليومية والشخصية",
+        color: "#0d9488",
+        items: [
+          { id: "groceries_stc", label: "Groceries account (STC pay)", value: 3000, max: 6000, step: 100, paid: false },
+          { id: "personal", label: "Personal account", value: 1500, max: 4000, step: 100, paid: false }
+        ]
+      }
+    ]
+  };
+}
+
+function loadAllData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const data = {};
+  MONTHS.forEach(m => {
+    const monthObj = createDefaultMonth();
+    if (m.key !== "2027-01") {
+      monthObj.income = 0;
+    }
+    data[m.key] = monthObj;
+  });
+  return data;
+}
+
+let allMonths = loadAllData();
+let activeTab = "2027-01";
+let lastCoverNote = "";
+
+function saveAll() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allMonths)); } catch (e) {}
+}
+
+function getState() {
+  return allMonths[activeTab];
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ر.س";
+}
+
+function renderTabs() {
+  const wrap = document.getElementById("monthTabs");
+  wrap.innerHTML = "";
+  MONTHS.forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (activeTab === m.key ? " active" : "");
+    btn.textContent = m.name;
+    btn.onclick = () => {
+      activeTab = m.key;
+      lastCoverNote = "";
+      render();
+    };
+    wrap.appendChild(btn);
+  });
+  const annBtn = document.createElement("button");
+  annBtn.className = "tab-btn annual-btn" + (activeTab === "ANNUAL" ? " active" : "");
+  annBtn.textContent = "📊 إحصائيات السنة الكاملة";
+  annBtn.onclick = () => {
+    activeTab = "ANNUAL";
+    render();
+  };
+  wrap.appendChild(annBtn);
+}
+
+function toggleExpensePaid(catIdx, itemIdx, checked) {
+  getState().categories[catIdx].items[itemIdx].paid = Boolean(checked);
+  saveAll();
+  render();
+}
+
+function updateExpenseValue(catIdx, itemIdx, val) {
+  const state = getState();
+  const num = Math.max(0, Number(val) || 0);
+  state.categories[catIdx].items[itemIdx].value = num;
+  if (num > state.categories[catIdx].items[itemIdx].max) {
+    state.categories[catIdx].items[itemIdx].max = Math.ceil(num / 500) * 500;
+  }
+  saveAll();
+  render();
+}
+
+function removeExpenseItem(catIdx, itemIdx) {
+  getState().categories[catIdx].items.splice(itemIdx, 1);
+  saveAll();
+  render();
+}
+
+function addExpenseItem() {
+  const state = getState();
+  const catKey = document.getElementById("newCatKey").value;
+  const label = document.getElementById("newLabel").value.trim();
+  const val = Math.max(0, Number(document.getElementById("newValue").value) || 0);
+  if (!label) return;
+  const cat = state.categories.find(c => c.key === catKey);
+  if (!cat) return;
+  cat.items.push({
+    id: "exp_" + Date.now(),
+    label,
+    value: val,
+    max: Math.max(1000, Math.ceil(val / 500) * 500),
+    step: 10,
+    paid: false
+  });
+  document.getElementById("newLabel").value = "";
+  document.getElementById("newValue").value = "";
+  saveAll();
+  render();
+}
+
+function toggleAllocPaid(idx, checked) {
+  getState().allocations[idx].paid = Boolean(checked);
+  saveAll();
+  render();
+}
+
+function updateAllocValue(idx, val) {
+  getState().allocations[idx].value = Math.max(0, Number(val) || 0);
+  saveAll();
+  render();
+}
+
+function removeAllocation(idx) {
+  getState().allocations.splice(idx, 1);
+  saveAll();
+  render();
+}
+
+function addAllocation() {
+  const label = document.getElementById("newAllocLabel").value.trim();
+  const val = Math.max(0, Number(document.getElementById("newAllocValue").value) || 0);
+  if (!label) return;
+  getState().allocations.push({ id: "alloc_" + Date.now(), label, value: val, lockedToRate: false, protectedHousing: false, paid: false });
+  document.getElementById("newAllocLabel").value = "";
+  document.getElementById("newAllocValue").value = "";
+  saveAll();
+  render();
+}
+
+function syncSavingsRate() {
+  const state = getState();
+  const rate = Number(state.savingsRate) || 0;
+  const basic = Number(state.basicSalary) || 0;
+  const target = state.allocations.find(a => a.lockedToRate) || state.allocations.find(a => !a.protectedHousing && a.id !== "ot");
+  if (target) {
+    target.value = Number(((basic * rate) / 100).toFixed(2));
+    saveAll();
+    render();
+  }
+}
+
+function coverDeficitFromSavings() {
+  const state = getState();
+  const totalPlannedExp = state.categories.reduce((sum, c) => sum + c.items.reduce((s, i) => s + (Number(i.value) || 0), 0), 0);
+  const totalAlloc = state.allocations.reduce((sum, a) => sum + (Number(a.value) || 0), 0);
+  const finalDiff = (Number(state.income) || 0) - totalPlannedExp - totalAlloc;
+  if (finalDiff >= 0) {
+    lastCoverNote = "لا يوجد عجز لتعويضه حالياً.";
+    render();
+    return;
+  }
+  let deficit = Math.abs(finalDiff);
+  const initialDeficit = deficit;
+
+  // الترتيب الجديد: 1) الاستقطاعي -> 2) الإضافي (OT) -> 3) أي خانات أخرى -> 4) بدل السكن (آخر خيار)
+  const sorted = [...state.allocations];
+  const rank = (x) => {
+    if (x.lockedToRate || x.id === "savings_rate") return 0;
+    if (x.id === "ot") return 1;
+    if (x.protectedHousing || x.id === "housing") return 3;
+    return 2;
+  };
+  sorted.sort((a, b) => rank(a) - rank(b));
+
+  const usedParts = [];
+  for (const item of sorted) {
+    if (deficit <= 0) break;
+    if (item.value > 0) {
+      const deduct = Math.min(item.value, deficit);
+      item.value = Number((item.value - deduct).toFixed(2));
+      deficit = Number((deficit - deduct).toFixed(2));
+      usedParts.push(`${item.label}: ${fmt(deduct)}`);
+    }
+  }
+  const covered = Number((initialDeficit - deficit).toFixed(2));
+  const detail = usedParts.length ? ` (${usedParts.join(" | ")})` : "";
+  lastCoverNote = deficit > 0
+    ? `تم تعويض ${fmt(covered)}${detail}، وتبقى عجز ${fmt(deficit)}.`
+    : `تم تعويض العجز بالكامل (${fmt(covered)})${detail}.`;
+  saveAll();
+  render();
+}
+
+function copyToNextMonth() {
+  const idx = MONTHS.findIndex(m => m.key === activeTab);
+  if (idx === -1 || idx === MONTHS.length - 1) return;
+  const nextKey = MONTHS[idx + 1].key;
+  const cloned = JSON.parse(JSON.stringify(getState()));
+  cloned.categories.forEach(c => c.items.forEach(i => { i.paid = false; }));
+  cloned.allocations.forEach(a => { a.paid = false; });
+  allMonths[nextKey] = cloned;
+  saveAll();
+  lastCoverNote = `تم نسخ خطة هذا الشهر إلى ${MONTHS[idx + 1].name} بنجاح (مع تصفير علامات Tick).`;
+  render();
+}
+
+function resetCurrentMonth() {
+  const monthObj = createDefaultMonth();
+  if (activeTab !== "2027-01") {
+    monthObj.income = 0;
+  }
+  allMonths[activeTab] = monthObj;
+  lastCoverNote = "";
+  saveAll();
+  render();
+}
+
+function renderMonth() {
+  const state = getState();
+  document.getElementById("incomeInput").value = state.income;
+  document.getElementById("basicInput").value = state.basicSalary;
+  document.getElementById("savRateInput").value = state.savingsRate;
+
+  const container = document.getElementById("categoriesContainer");
+  const barsContainer = document.getElementById("barsContainer");
+  const allocContainer = document.getElementById("allocationsContainer");
+  container.innerHTML = "";
+  barsContainer.innerHTML = "";
+  allocContainer.innerHTML = "";
+
+  let totalPlannedExp = 0;
+  let totalPaidExp = 0;
+  let pendingCount = 0;
+  const catStats = [];
+
+  state.categories.forEach((cat, cIdx) => {
+    const catPlanned = cat.items.reduce((acc, it) => acc + (Number(it.value) || 0), 0);
+    const catPaid = cat.items.reduce((acc, it) => acc + (it.paid ? (Number(it.value) || 0) : 0), 0);
+    totalPlannedExp += catPlanned;
+    totalPaidExp += catPaid;
+    catStats.push({ label: cat.label, color: cat.color, planned: catPlanned, paid: catPaid });
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="cat-header">
+        <div class="cat-title"><span class="dot" style="background:${cat.color}"></span>${cat.label}</div>
+        <strong>تم: ${fmt(catPaid)} / ${fmt(catPlanned)}</strong>
+      </div>
+    `;
+    cat.items.forEach((it, iIdx) => {
+      if (!it.paid) pendingCount++;
+      const row = document.createElement("div");
+      row.className = "field-row" + (it.paid ? " paid" : "");
+      row.innerHTML = `
+        <div class="field-top">
+          <label class="tick-label">
+            <input type="checkbox" ${it.paid ? "checked" : ""} onchange="toggleExpensePaid(${cIdx},${iIdx},this.checked)" />
+            <span>${it.label}</span>
+          </label>
+          <div class="field-controls">
+            <input type="number" min="0" step="${it.step || 10}" value="${it.value}" onchange="updateExpenseValue(${cIdx},${iIdx},this.value)" />
+            <button type="button" title="حذف" onclick="removeExpenseItem(${cIdx},${iIdx})">✕</button>
+          </div>
+        </div>
+        <input type="range" min="0" max="${it.max || 3000}" step="${it.step || 10}" value="${Math.min(it.value, it.max || 3000)}" oninput="updateExpenseValue(${cIdx},${iIdx},this.value)" />
+      `;
+      card.appendChild(row);
+    });
+    container.appendChild(card);
+  });
+
+  let totalAlloc = 0;
+  let totalPaidAlloc = 0;
+  state.allocations.forEach((al, idx) => {
+    const val = Number(al.value) || 0;
+    totalAlloc += val;
+    if (al.paid) totalPaidAlloc += val;
+    const isProtected = Boolean(al.protectedHousing || al.id === "housing");
+    const tagHtml = isProtected ? `<span class="alloc-tag protected">آخر خيار للتعويض</span>` : `<span class="alloc-tag">قابل للتعويض</span>`;
+    const row = document.createElement("div");
+    row.className = "alloc-row";
+    row.innerHTML = `
+      <label class="tick-label">
+        <input type="checkbox" ${al.paid ? "checked" : ""} onchange="toggleAllocPaid(${idx},this.checked)" />
+        <span>${al.label}${tagHtml}</span>
+      </label>
+      <div class="alloc-inputs">
+        <input type="number" min="0" step="10" value="${al.value}" onchange="updateAllocValue(${idx},this.value)" />
+        <button type="button" title="حذف" onclick="removeAllocation(${idx})">✕</button>
+      </div>
+    `;
+    allocContainer.appendChild(row);
+  });
+
+  catStats.forEach(ct => {
+    const pct = ct.planned > 0 ? (ct.paid / ct.planned) * 100 : 0;
+    const bar = document.createElement("div");
+    bar.className = "bar-wrap";
+    bar.innerHTML = `
+      <div class="bar-label"><span>${ct.label}</span><span>تم ${fmt(ct.paid)} من ${fmt(ct.planned)} (${pct.toFixed(0)}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${ct.color};"></div></div>
+    `;
+    barsContainer.appendChild(bar);
+  });
+
+  const income = Number(state.income) || 0;
+  const totalPendingExp = totalPlannedExp - totalPaidExp;
+  const actualRemaining = income - (totalPaidExp + totalPaidAlloc);
+  const finalDiff = income - totalPlannedExp - totalAlloc;
+  const paidPct = totalPlannedExp > 0 ? (totalPaidExp / totalPlannedExp) * 100 : 0;
+
+  document.getElementById("kpiPaid").textContent = fmt(totalPaidExp);
+  document.getElementById("kpiPlanned").textContent = `المخطط في الخطة: ${fmt(totalPlannedExp)}`;
+  document.getElementById("kpiPending").textContent = fmt(totalPendingExp);
+  document.getElementById("kpiPendingCount").textContent = `${pendingCount} بند متبقي في الخطة`;
+  document.getElementById("kpiActualRemaining").textContent = fmt(actualRemaining);
+  document.getElementById("kpiRatio").textContent = `نسبة المنفّذ: ${paidPct.toFixed(0)}%`;
+
+  const diffEl = document.getElementById("kpiDiff");
+  diffEl.textContent = (finalDiff >= 0 ? "+" : "") + fmt(finalDiff);
+  diffEl.style.color = finalDiff >= 0 ? "var(--success)" : "var(--danger)";
+  const badge = document.getElementById("kpiBadge");
+  badge.className = finalDiff >= 0 ? "badge badge-ok" : "badge badge-warn";
+  badge.textContent = finalDiff >= 0 ? "متوازن / فائض" : "يوجد عجز — يمكن تعويضه";
+
+  document.getElementById("allocTotalHeader").textContent = fmt(totalAlloc);
+  document.getElementById("sumPlanned").textContent = fmt(totalPlannedExp);
+  document.getElementById("sumPaid").textContent = fmt(totalPaidExp + totalPaidAlloc);
+  document.getElementById("sumPending").textContent = fmt(totalPendingExp);
+  document.getElementById("sumAlloc").textContent = fmt(totalAlloc);
+  document.getElementById("sumFinal").textContent = (finalDiff >= 0 ? "+" : "") + fmt(finalDiff);
+  document.getElementById("coverStatus").textContent = lastCoverNote;
+}
+
+function renderAnnual() {
+  let annInc = 0, annPlanned = 0, annPaid = 0, annAlloc = 0, annHousing = 0, annSavOther = 0;
+  let maxVal = 0, maxMonthName = "—";
+  const catTotals = {};
+  const catColors = {};
+  const rowsData = [];
+
+  MONTHS.forEach(m => {
+    const st = allMonths[m.key];
+    const inc = Number(st.income) || 0;
+    let mPlanned = 0, mPaid = 0;
+    st.categories.forEach(c => {
+      if (!catTotals[c.label]) { catTotals[c.label] = 0; catColors[c.label] = c.color; }
+      c.items.forEach(it => {
+        const v = Number(it.value) || 0;
+        mPlanned += v;
+        catTotals[c.label] += v;
+        if (it.paid) mPaid += v;
+      });
+    });
+    let mAlloc = 0, mHousing = 0, mSavOther = 0;
+    st.allocations.forEach(a => {
+      const v = Number(a.value) || 0;
+      mAlloc += v;
+      if (a.protectedHousing || a.id === "housing") mHousing += v;
+      else mSavOther += v;
+    });
+    annInc += inc;
+    annPlanned += mPlanned;
+    annPaid += mPaid;
+    annAlloc += mAlloc;
+    annHousing += mHousing;
+    annSavOther += mSavOther;
+    if (mPlanned > maxVal) { maxVal = mPlanned; maxMonthName = `${m.name} (${fmt(mPlanned)})`; }
+    rowsData.push({
+      name: m.name,
+      inc,
+      planned: mPlanned,
+      paid: mPaid,
+      pending: mPlanned - mPaid,
+      alloc: mAlloc,
+      net: inc - mPlanned - mAlloc,
+      pct: mPlanned > 0 ? (mPaid / mPlanned) * 100 : 0
+    });
+  });
+
+  const annNet = annInc - annPlanned - annAlloc;
+  document.getElementById("annIncome").textContent = fmt(annInc);
+  document.getElementById("annPlanned").textContent = fmt(annPlanned);
+  document.getElementById("annPaidSub").textContent = `المدفوع فعلياً: ${fmt(annPaid)}`;
+  document.getElementById("annAlloc").textContent = fmt(annAlloc);
+  document.getElementById("annHousingSub").textContent = `بدل السكن المحمي: ${fmt(annHousing)}`;
+  document.getElementById("annNet").textContent = (annNet >= 0 ? "+" : "") + fmt(annNet);
+  document.getElementById("annNet").style.color = annNet >= 0 ? "var(--success)" : "var(--danger)";
+  document.getElementById("annRatio").textContent = `نسبة الفائض السنوي: ${annInc > 0 ? ((annNet / annInc) * 100).toFixed(1) : 0}%`;
+
+  document.getElementById("statMaxMonth").textContent = maxMonthName;
+  document.getElementById("statAvgExp").textContent = fmt(annPlanned / 12);
+  document.getElementById("statPendingTotal").textContent = fmt(annPlanned - annPaid);
+  document.getElementById("statSavTotal").textContent = fmt(annSavOther);
+
+  const chartWrap = document.getElementById("annualBarChart");
+  chartWrap.innerHTML = "";
+  const chartMax = Math.max(maxVal, 1);
+  rowsData.forEach(r => {
+    const hPlan = (r.planned / chartMax) * 100;
+    const hPaid = (r.paid / chartMax) * 100;
+    const col = document.createElement("div");
+    col.className = "chart-col";
+    col.innerHTML = `
+      <div class="bar-group">
+        <div class="vbar vbar-plan" style="height:${hPlan.toFixed(1)}%" title="${r.name} مخطط: ${fmt(r.planned)}"></div>
+        <div class="vbar vbar-paid" style="height:${hPaid.toFixed(1)}%" title="${r.name} مدفوع: ${fmt(r.paid)}"></div>
+      </div>
+      <div class="chart-label">${r.name}</div>
+    `;
+    chartWrap.appendChild(col);
+  });
+
+  const catWrap = document.getElementById("annualCatBars");
+  catWrap.innerHTML = "";
+  Object.keys(catTotals).forEach(lbl => {
+    const val = catTotals[lbl];
+    const pct = annPlanned > 0 ? (val / annPlanned) * 100 : 0;
+    const bar = document.createElement("div");
+    bar.className = "bar-wrap";
+    bar.innerHTML = `
+      <div class="bar-label"><span>${lbl}</span><span>${fmt(val)} (${pct.toFixed(1)}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${catColors[lbl]};"></div></div>
+    `;
+    catWrap.appendChild(bar);
+  });
+
+  const tbody = document.getElementById("annualTableBody");
+  tbody.innerHTML = "";
+  rowsData.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.name}</td>
+      <td>${fmt(r.inc)}</td>
+      <td>${fmt(r.planned)}</td>
+      <td style="color:var(--success);font-weight:700">${fmt(r.paid)}</td>
+      <td>${fmt(r.pending)}</td>
+      <td>${fmt(r.alloc)}</td>
+      <td style="color:${r.net >= 0 ? 'var(--success)' : 'var(--danger)'};font-weight:700">${(r.net >= 0 ? '+' : '') + fmt(r.net)}</td>
+      <td>${r.pct.toFixed(0)}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function render() {
+  renderTabs();
+  const isAnnual = activeTab === "ANNUAL";
+  document.getElementById("monthView").classList.toggle("hidden", isAnnual);
+  document.getElementById("annualView").classList.toggle("hidden", !isAnnual);
+  document.getElementById("monthInputsHeader").classList.toggle("hidden", isAnnual);
+  if (isAnnual) {
+    renderAnnual();
+  } else {
+    renderMonth();
+  }
+}
+
+document.getElementById("incomeInput").addEventListener("input", (e) => {
+  if (activeTab === "ANNUAL") return;
+  getState().income = Number(e.target.value) || 0;
+  saveAll();
+  renderMonth();
+});
+document.getElementById("basicInput").addEventListener("input", (e) => {
+  if (activeTab === "ANNUAL") return;
+  getState().basicSalary = Number(e.target.value) || 0;
+  saveAll();
+});
+document.getElementById("savRateInput").addEventListener("input", (e) => {
+  if (activeTab === "ANNUAL") return;
+  getState().savingsRate = Number(e.target.value) || 0;
+  saveAll();
+});
+
+
+const THEME_KEY = "rayan_budget_2027_theme";
+function setTheme(themeName) {
+  document.body.setAttribute("data-theme", themeName);
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-t") === themeName);
+  });
+  try { localStorage.setItem(THEME_KEY, themeName); } catch (e) {}
+}
+(function initTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) setTheme(saved);
+  } catch (e) {}
+})();
+
+
+function setBackupStatus(msg, isError = false) {
+  const el = document.getElementById("backupStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? "var(--danger)" : "var(--success)";
+  el.style.fontWeight = "600";
+}
+
+function exportBackupJSON() {
+  try {
+    const payload = {
+      app: "rayan_budget_2027",
+      version: "v6",
+      exportedAt: new Date().toISOString(),
+      theme: (typeof localStorage !== "undefined" && localStorage.getItem(THEME_KEY)) || document.body.getAttribute("data-theme") || "emerald",
+      months: allMonths
+    };
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `budget-2027-backup-${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setBackupStatus(`تم تصدير النسخة الاحتياطية (${dateStamp}) بنجاح.`);
+  } catch (err) {
+    setBackupStatus("تعذر تصدير النسخة الاحتياطية.", true);
+  }
+}
+
+function triggerImportJSON() {
+  const input = document.getElementById("importJsonInput");
+  if (input) {
+    input.value = "";
+    input.click();
+  }
+}
+
+function importBackupJSON(event) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(String(e.target.result || "{}"));
+      const importedMonths = parsed && parsed.months ? parsed.months : parsed;
+      if (!importedMonths || typeof importedMonths !== "object" || !importedMonths["2027-01"]) {
+        setBackupStatus("ملف JSON غير صالح أو لا يحتوي على بيانات شهور 2027.", true);
+        return;
+      }
+      const merged = {};
+      MONTHS.forEach(m => {
+        const base = createDefaultMonth();
+        if (m.key !== "2027-01") base.income = 0;
+        if (importedMonths[m.key] && typeof importedMonths[m.key] === "object") {
+          merged[m.key] = Object.assign(base, importedMonths[m.key]);
+        } else {
+          merged[m.key] = base;
+        }
+      });
+      allMonths = merged;
+      saveAll();
+      if (parsed.theme && typeof setTheme === "function") {
+        setTheme(parsed.theme);
+      }
+      render();
+      setBackupStatus(`تم استيراد النسخة الاحتياطية من "${file.name}" ومزامنتها بنجاح.`);
+    } catch (err) {
+      setBackupStatus("فشل قراءة ملف JSON. تأكد من سلامة الملف.", true);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+render();
+
+const SHEETS_CFG_KEY = "rayan_budget_2027_sheets_cfg_v1";
+const META_KEY = "rayan_budget_2027_meta_v1";
+
+let sheetsConfig = { url: "", secret: "", autoSync: false };
+let lastSavedAt = null;
+let sheetsTimer = null;
+
+function loadSheetsConfig() {
+  try {
+    const raw = localStorage.getItem(SHEETS_CFG_KEY);
+    if (raw) sheetsConfig = Object.assign(sheetsConfig, JSON.parse(raw));
+  } catch (e) {}
+  try {
+    const metaRaw = localStorage.getItem(META_KEY);
+    if (metaRaw) {
+      const meta = JSON.parse(metaRaw);
+      lastSavedAt = meta.lastSavedAt || null;
+    }
+  } catch (e) {}
+}
+
+function saveSheetsConfigToStorage() {
+  try { localStorage.setItem(SHEETS_CFG_KEY, JSON.stringify(sheetsConfig)); } catch (e) {}
+}
+
+function saveMetaToStorage() {
+  try { localStorage.setItem(META_KEY, JSON.stringify({ lastSavedAt })); } catch (e) {}
+}
+
+function formatTimeAr(iso) {
+  if (!iso) return "لم يُحفظ بعد";
+  try {
+    const d = new Date(iso);
+    return d.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch (e) {
+    return iso;
+  }
+}
+
+function setSheetsStatus(msg, isError = false) {
+  const el = document.getElementById("sheetsSyncStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? "var(--danger)" : "var(--muted)";
+  el.style.fontWeight = isError ? "700" : "500";
+}
+
+function updateSheetsBadge() {
+  const badge = document.getElementById("sheetsStatusBadge");
+  if (!badge) return;
+  if (sheetsConfig.url) {
+    badge.className = "badge badge-ok";
+    badge.textContent = sheetsConfig.autoSync ? "مزامنة تلقائية" : "مربوط بـ Sheet";
+  } else {
+    badge.className = "badge badge-warn";
+    badge.textContent = "غير مربوط";
+  }
+}
+
+function initSheetsUI() {
+  const urlEl = document.getElementById("sheetsUrlInput");
+  const secEl = document.getElementById("sheetsSecretInput");
+  const autoEl = document.getElementById("sheetsAutoToggle");
+  if (urlEl) urlEl.value = sheetsConfig.url || "";
+  if (secEl) secEl.value = sheetsConfig.secret || "";
+  if (autoEl) autoEl.checked = Boolean(sheetsConfig.autoSync);
+  updateSheetsBadge();
+  setSheetsStatus(lastSavedAt ? `آخر حفظ محلي: ${formatTimeAr(lastSavedAt)}` : "الحفظ التلقائي المحلي جاهز.");
+}
+
+function saveSheetsConfig() {
+  const urlEl = document.getElementById("sheetsUrlInput");
+  const secEl = document.getElementById("sheetsSecretInput");
+  sheetsConfig.url = (urlEl && urlEl.value.trim()) || "";
+  sheetsConfig.secret = (secEl && secEl.value.trim()) || "";
+  saveSheetsConfigToStorage();
+  updateSheetsBadge();
+  setSheetsStatus("تم حفظ رابط Google Sheets على هذا الجهاز.");
+}
+
+function toggleSheetsAutoSync(checked) {
+  sheetsConfig.autoSync = Boolean(checked);
+  saveSheetsConfigToStorage();
+  updateSheetsBadge();
+  setSheetsStatus(sheetsConfig.autoSync ? "تم تفعيل المزامنة التلقائية مع Sheet." : "تم إيقاف المزامنة التلقائية.");
+}
+
+const origSaveAll = saveAll;
+saveAll = function() {
+  lastSavedAt = new Date().toISOString();
+  saveMetaToStorage();
+  origSaveAll();
+  const el = document.getElementById("sheetsSyncStatus");
+  if (el && !sheetsConfig.url) {
+    el.textContent = `تم الحفظ التلقائي محلياً (${formatTimeAr(lastSavedAt)}).`;
+    el.style.color = "var(--success)";
+  }
+  if (sheetsConfig.autoSync && sheetsConfig.url) {
+    clearTimeout(sheetsTimer);
+    sheetsTimer = setTimeout(() => { pushSheetsSync(false); }, 1000);
+  }
+};
+
+async function pushSheetsSync(showToast = true) {
+  if (!sheetsConfig.url) {
+    setSheetsStatus("أدخل رابط Web App أولاً ثم اضغط حفظ الرابط.", true);
+    return;
+  }
+  try {
+    setSheetsStatus("جاري الحفظ في Google Sheets...");
+    const payload = {
+      secret: sheetsConfig.secret || "",
+      app: "rayan_budget_2027",
+      version: "v8",
+      updatedAt: new Date().toISOString(),
+      theme: (typeof localStorage !== "undefined" && localStorage.getItem(THEME_KEY)) || document.body.getAttribute("data-theme") || "emerald",
+      months: allMonths
+    };
+    const res = await fetch(sheetsConfig.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data && data.ok === false) throw new Error(data.error || "Rejected");
+    updateSheetsBadge();
+    setSheetsStatus(`تم الحفظ في Google Sheets (${formatTimeAr(payload.updatedAt)}).`);
+  } catch (err) {
+    if (showToast) setSheetsStatus("تعذر الحفظ في Sheet. تأكد من صلاحية Web App (Anyone) والرابط.", true);
+  }
+}
+
+async function pullSheetsSync(showToast = true) {
+  if (!sheetsConfig.url) {
+    setSheetsStatus("أدخل رابط Web App أولاً.", true);
+    return;
+  }
+  try {
+    setSheetsStatus("جاري سحب آخر نسخة من Google Sheets...");
+    const sep = sheetsConfig.url.includes("?") ? "&" : "?";
+    const q = sheetsConfig.secret ? `${sep}secret=${encodeURIComponent(sheetsConfig.secret)}` : "";
+    const res = await fetch(sheetsConfig.url + q, { method: "GET" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data && data.ok === false) throw new Error(data.error || "Rejected");
+    const record = data && data.record ? data.record : data;
+    const importedMonths = record && record.months ? record.months : record;
+    if (!importedMonths || !importedMonths["2027-01"]) {
+      setSheetsStatus("لا توجد بيانات محفوظة في Sheet بعد.", true);
+      return;
+    }
+    const merged = {};
+    MONTHS.forEach(m => {
+      const base = createDefaultMonth();
+      if (m.key !== "2027-01") base.income = 0;
+      if (importedMonths[m.key] && typeof importedMonths[m.key] === "object") {
+        merged[m.key] = Object.assign(base, importedMonths[m.key]);
+      } else {
+        merged[m.key] = base;
+      }
+    });
+    allMonths = merged;
+    origSaveAll();
+    if (record.theme && typeof setTheme === "function") setTheme(record.theme);
+    render();
+    updateSheetsBadge();
+    setSheetsStatus(`تم سحب ومزامنة آخر نسخة من Sheet (${formatTimeAr(record.updatedAt)}).`);
+  } catch (err) {
+    if (showToast) setSheetsStatus("تعذر السحب من Sheet. تحقق من الرابط أو المفتاح السري.", true);
+  }
+}
+
+loadSheetsConfig();
+initSheetsUI();
+
+
+function jumpToSheetsCard() {
+  if (typeof activeTab !== "undefined" && activeTab === "ANNUAL") {
+    activeTab = "2027-01";
+    render();
+  }
+  const el = document.getElementById("sheetsSyncCard");
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.style.outline = "2px solid var(--primary)";
+    setTimeout(() => { el.style.outline = ""; }, 1800);
+  }
+}
+
+</script>
+</body>
+</html>
